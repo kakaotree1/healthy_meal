@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FitMeal - 데일리 헬스 식단 관리</title>
+  <!-- PWA / 앱처럼 설치하기 위한 메타 태그 -->
+  <meta name="theme-color" content="#10b981" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FitMeal" />
+  <link id="appIconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2310b981'/%3E%3Cpath d='M52 52h16v88H52zM124 52h16v88h-16zM32 72h20v48H32zM140 72h20v48h-20zM68 96h56' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2310b981'/%3E%3Cpath d='M52 52h16v88H52zM124 52h16v88h-16zM32 72h20v48H32zM140 72h20v48h-20zM68 96h56' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .progress-fill {
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .ring-progress {
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen pb-24">
+
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h2v11h-2zM15.5 6.5h2v11h-2zM4 9h2.5v6H4zM17.5 9H20v6h-2.5zM8.5 12h7" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-slate-900 leading-none">FitMeal</h1>
+          <p class="text-[11px] font-medium text-slate-500 mt-0.5">데일리 헬스 식단 관리</p>
+        </div>
+      </div>
+
+      <!-- 앱 설치 & 목표 설정 버튼 -->
+      <div class="flex items-center gap-1.5">
+        <button id="installAppBtn" type="button" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 active:scale-95 transition text-xs font-bold text-emerald-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          앱 설치
+        </button>
+        <button id="openGoalBtn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition text-xs font-semibold text-slate-700">
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          목표 설정
+        </button>
+      </div>
+    </div>
+
+    <!-- 날짜 이동 네비게이션 -->
+    <div class="max-w-lg mx-auto px-4 pb-3 flex items-center justify-between gap-2">
+      <button id="prevDateBtn" type="button" class="p-2 rounded-xl hover:bg-slate-100 active:scale-95 transition text-slate-600" aria-label="이전 날짜">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <button id="todayBtn" type="button" class="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 transition">
+        <span id="currentDateLabel" class="text-sm font-bold text-slate-800">2026년 12월 30일 (수)</span>
+        <span id="todayBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700">오늘</span>
+      </button>
+
+      <button id="nextDateBtn" type="button" class="p-2 rounded-xl hover:bg-slate-100 active:scale-95 transition text-slate-600" aria-label="다음 날짜">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <!-- 오늘의 요약 대시보드 카드 -->
+    <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
+      <div class="flex items-center gap-5">
+        <!-- 원형 칼로리 게이지 -->
+        <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" stroke="#f1f5f9" stroke-width="10" fill="none" />
+            <circle id="calRing" class="ring-progress" cx="50" cy="50" r="42" stroke="#10b981" stroke-width="10" stroke-linecap="round" fill="none"
+              stroke-dasharray="263.89" stroke-dashoffset="263.89" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span id="calRemaining" class="text-xl font-extrabold text-slate-900 leading-none">2000</span>
+            <span id="calRemainingLabel" class="text-[11px] font-medium text-slate-500 mt-1">남은 kcal</span>
+          </div>
+        </div>
+
+        <!-- 칼로리 수치 & 목표 배지 -->
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="goalModeBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+              유지 모드
+            </span>
+            <span class="text-xs font-medium text-slate-500">목표 <strong id="calTargetText" class="text-slate-700">2,000</strong> kcal</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="calEaten" class="text-2xl font-extrabold text-slate-900">0</span>
+            <span class="text-sm font-medium text-slate-400">kcal 섭취</span>
+          </div>
+          <p id="statusMessage" class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+            오늘 첫 식단을 기록하고 목표를 채워보세요! 💪
+          </p>
+        </div>
+      </div>
+
+      <!-- 탄단지 프로그레스 바 -->
+      <div class="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-slate-100">
+        <div class="bg-amber-50/60 rounded-2xl p-2.5 border border-amber-100/80">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold text-amber-700">탄수화물</span>
+            <span id="carbPct" class="text-[10px] font-bold text-amber-600">0%</span>
+          </div>
+          <div class="text-xs font-extrabold text-slate-800 mb-1.5">
+            <span id="carbEaten">0</span><span class="text-slate-400 font-medium"> / <span id="carbTarget">220</span>g</span>
+          </div>
+          <div class="w-full h-1.5 bg-amber-100 rounded-full overflow-hidden">
+            <div id="carbBar" class="progress-fill h-full bg-amber-500 rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50/70 rounded-2xl p-2.5 border border-indigo-100">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold text-indigo-700">단백질 ★</span>
+            <span id="protPct" class="text-[10px] font-bold text-indigo-600">0%</span>
+          </div>
+          <div class="text-xs font-extrabold text-slate-800 mb-1.5">
+            <span id="protEaten">0</span><span class="text-slate-400 font-medium"> / <span id="protTarget">140</span>g</span>
+          </div>
+          <div class="w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden">
+            <div id="protBar" class="progress-fill h-full bg-indigo-500 rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-rose-50/60 rounded-2xl p-2.5 border border-rose-100/80">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold text-rose-700">지방</span>
+            <span id="fatPct" class="text-[10px] font-bold text-rose-600">0%</span>
+          </div>
+          <div class="text-xs font-extrabold text-slate-800 mb-1.5">
+            <span id="fatEaten">0</span><span class="text-slate-400 font-medium"> / <span id="fatTarget">60</span>g</span>
+          </div>
+          <div class="w-full h-1.5 bg-rose-100 rounded-full overflow-hidden">
+            <div id="fatBar" class="progress-fill h-full bg-rose-500 rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 수분 섭취 트래커 -->
+    <section class="bg-white rounded-3xl px-5 py-4 shadow-sm border border-slate-200/70 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-500">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-slate-700">오늘의 수분 섭취</p>
+          <p class="text-sm font-extrabold text-sky-600">
+            <span id="waterCurrent">0</span> <span class="text-xs font-medium text-slate-400">/ <span id="waterTarget">2000</span> ml</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="waterMinusBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition text-slate-600 font-bold text-lg flex items-center justify-center" aria-label="물 줄이기">-</button>
+        <button id="waterPlusBtn" type="button" class="px-3.5 h-9 rounded-xl bg-sky-500 hover:bg-sky-600 active:scale-95 transition text-white text-xs font-bold shadow-sm">
+          +250ml
+        </button>
+      </div>
+    </section>
+
+    <!-- 끼니별 식단 리스트 컨테이너 -->
+    <section id="mealsContainer" class="space-y-3"></section>
+
+    <!-- 주간 식단 통계 차트 -->
+    <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900">📊 주간 식단 통계</h2>
+          <p class="text-[11px] font-medium text-slate-500 mt-0.5">선택한 날짜 기준 최근 7일 기록</p>
+        </div>
+        <div class="flex bg-slate-100 p-1 rounded-xl gap-1">
+          <button type="button" data-chart-metric="cal" class="chart-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition bg-white text-emerald-700 shadow-xs">칼로리</button>
+          <button type="button" data-chart-metric="prot" class="chart-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition text-slate-500">단백질</button>
+        </div>
+      </div>
+
+      <div class="relative pt-4">
+        <div id="weeklyChartGoalLine" class="absolute left-0 right-0 border-t border-dashed border-slate-300 pointer-events-none flex justify-end" style="bottom: 50%;">
+          <span id="weeklyChartGoalLabel" class="text-[9px] font-bold text-slate-400 bg-white px-1 -translate-y-2.5">목표</span>
+        </div>
+        <div id="weeklyChartBars" class="grid grid-cols-7 gap-2 items-end h-36 relative z-10"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-slate-100">
+        <div class="bg-slate-50 rounded-2xl p-2.5 text-center">
+          <p class="text-[10px] font-bold text-slate-500">7일 일평균</p>
+          <p id="weeklyAvgText" class="text-sm font-extrabold text-slate-900 mt-0.5">0 kcal</p>
+        </div>
+        <div class="bg-slate-50 rounded-2xl p-2.5 text-center">
+          <p class="text-[10px] font-bold text-slate-500">목표 달성일</p>
+          <p id="weeklyAchievedText" class="text-sm font-extrabold text-emerald-600 mt-0.5">0 / 7일</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 데일리 추천 식단 (끼니별 1안/2안/3안 선택) -->
+    <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-extrabold text-slate-900">🥗 오늘의 추천 식단</h2>
+            <span id="recModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">유지</span>
+          </div>
+          <p class="text-[11px] font-medium text-slate-500 mt-0.5">마음에 안 들면 끼니별 1안·2안·3안을 눌러 바꿔보세요</p>
+        </div>
+        <button type="button" id="applyAllRecBtn" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white text-[11px] font-bold shadow-xs">
+          전체 담기
+        </button>
+      </div>
+
+      <div id="recommendedList" class="space-y-2"></div>
+    </section>
+
+  </main>
+
+  <!-- 하단 고정 플로팅 추가 버튼 -->
+  <div class="fixed bottom-5 inset-x-0 flex justify-center z-20 pointer-events-none px-4">
+    <button id="fabAddBtn" type="button" class="pointer-events-auto flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white font-bold text-sm shadow-lg shadow-emerald-600/30">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      식단 기록하기
+    </button>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toastText" class="px-4 py-2.5 rounded-2xl bg-slate-900/90 text-white text-xs font-bold shadow-lg whitespace-nowrap"></div>
+  </div>
+
+  <!-- 모달: 식단 추가 -->
+  <div id="addFoodModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-extrabold text-slate-900">식단 추가</h2>
+        <button id="closeAddModalBtn" type="button" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 끼니 선택 탭 -->
+      <div class="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-2xl mb-4" id="mealTypeTabs">
+        <button type="button" data-meal="breakfast" class="meal-tab py-2 rounded-xl text-xs font-bold transition bg-white text-emerald-700 shadow-xs">아침</button>
+        <button type="button" data-meal="lunch" class="meal-tab py-2 rounded-xl text-xs font-bold transition text-slate-500">점심</button>
+        <button type="button" data-meal="dinner" class="meal-tab py-2 rounded-xl text-xs font-bold transition text-slate-500">저녁</button>
+        <button type="button" data-meal="snack" class="meal-tab py-2 rounded-xl text-xs font-bold transition text-slate-500">간식/보충</button>
+      </div>
+
+      <!-- 자주 먹는 헬스 식단 빠른 선택 -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-xs font-bold text-slate-500">⚡ 자주 먹는 헬스 식단 (클릭하면 자동 입력)</p>
+          <span class="text-[10px] font-medium text-slate-400">직접 추가한 항목은 ×로 삭제</span>
+        </div>
+        <div id="presetFoodsList" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- 직접 입력 폼 -->
+      <form id="addFoodForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">음식 이름</label>
+          <input type="text" id="foodNameInput" required placeholder="예: 닭가슴살 100g, 현미밥"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">칼로리 (kcal)</label>
+            <input type="number" id="foodCalInput" required min="0" step="1" placeholder="0"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-indigo-700 mb-1">단백질 (g) ★</label>
+            <input type="number" id="foodProtInput" required min="0" step="0.1" placeholder="0"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-amber-700 mb-1">탄수화물 (g)</label>
+            <input type="number" id="foodCarbInput" required min="0" step="0.1" placeholder="0"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-100 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-rose-700 mb-1">지방 (g)</label>
+            <input type="number" id="foodFatInput" required min="0" step="0.1" placeholder="0"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-100 outline-none text-sm" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
+          <input type="checkbox" id="saveAsPresetCheckbox" class="w-4 h-4 rounded accent-emerald-600" />
+          <span class="text-xs font-semibold text-slate-600">⭐ 이 음식을 자주 먹는 식단(프리셋)에도 저장하기</span>
+        </label>
+
+        <button type="submit" class="w-full mt-2 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition text-white font-bold text-sm shadow-sm">
+          기록 추가하기
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달: 목표 설정 -->
+  <div id="goalModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-extrabold text-slate-900">목표 설정</h2>
+        <button id="closeGoalModalBtn" type="button" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 체중 기반 자동 계산기 -->
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 mb-4">
+        <p class="text-xs font-bold text-slate-700 mb-2">🧮 내 몸무게로 권장 목표 자동 계산</p>
+        <div class="flex gap-2 mb-2.5">
+          <input type="number" id="calcWeightInput" min="30" max="200" step="0.5" placeholder="체중 (kg)" value="70"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-mode="diet" class="calc-mode-btn py-2 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50 text-xs font-bold text-slate-700 transition">다이어트</button>
+          <button type="button" data-mode="maintain" class="calc-mode-btn py-2 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50 text-xs font-bold text-slate-700 transition">유지</button>
+          <button type="button" data-mode="bulk" class="calc-mode-btn py-2 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50 text-xs font-bold text-slate-700 transition">증량(벌크)</button>
+        </div>
+      </div>
+
+      <!-- 목표 직접 수정 폼 -->
+      <form id="goalForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">목표 모드</label>
+          <select id="goalModeInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-emerald-500 outline-none text-sm">
+            <option value="diet">다이어트 모드</option>
+            <option value="maintain">유지 모드</option>
+            <option value="bulk">증량(벌크) 모드</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">목표 칼로리 (kcal)</label>
+            <input type="number" id="goalCalInput" required min="800" step="10"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-sky-700 mb-1">목표 수분 (ml)</label>
+            <input type="number" id="goalWaterInput" required min="500" step="100"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-amber-700 mb-1">탄수화물 (g)</label>
+            <input type="number" id="goalCarbInput" required min="0"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-amber-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-indigo-700 mb-1">단백질 (g)</label>
+            <input type="number" id="goalProtInput" required min="0"
+              class="w-full px-3 py-2.5 rounded-xl border border-indigo-200 focus:border-indigo-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-rose-700 mb-1">지방 (g)</label>
+            <input type="number" id="goalFatInput" required min="0"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-rose-500 outline-none text-sm" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full mt-2 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition text-white font-bold text-sm shadow-sm">
+          목표 저장하기
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달: 앱 설치 안내 (iOS/미지원 브라우저용) -->
+  <div id="installGuideModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-extrabold text-slate-900">📲 홈 화면에 앱으로 설치하기</h2>
+        <button id="closeInstallGuideBtn" type="button" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+          <p class="font-bold text-slate-800 mb-1">🍎 아이폰 (Safari)</p>
+          <p>하단의 <strong>공유 버튼(□↑)</strong>을 누른 뒤 <strong>"홈 화면에 추가"</strong>를 선택하세요.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+          <p class="font-bold text-slate-800 mb-1">🤖 안드로이드 (Chrome / 삼성 인터넷)</p>
+          <p>우측 상단 <strong>메뉴(⋮)</strong>를 누른 뒤 <strong>"앱 설치"</strong> 또는 <strong>"홈 화면에 추가"</strong>를 선택하세요.</p>
+        </div>
+      </div>
+      <button id="confirmInstallGuideBtn" type="button" class="w-full mt-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+        확인
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // LocalStorage 키
+    const STORAGE_KEY_GOALS = 'fitmeal_goals_v1';
+    const STORAGE_KEY_LOGS = 'fitmeal_logs_v1';
+    const STORAGE_KEY_CUSTOM_PRESETS = 'fitmeal_custom_presets_v1';
+
+    // 기본 자주 먹는 헬스 식단 프리셋
+    const PRESET_FOODS = [
+      { name: '닭가슴살 100g', cal: 109, prot: 23, carb: 0, fat: 1.2 },
+      { name: '현미밥 1공기 (210g)', cal: 310, prot: 6, carb: 66, fat: 2 },
+      { name: '단백질 쉐이크 1스쿱', cal: 120, prot: 24, carb: 3, fat: 1.5 },
+      { name: '삶은 계란 2개', cal: 155, prot: 12.6, carb: 1.1, fat: 10.6 },
+      { name: '고구마 1개 (150g)', cal: 195, prot: 2.5, carb: 45, fat: 0.3 },
+      { name: '바나나 1개', cal: 105, prot: 1.3, carb: 27, fat: 0.4 },
+      { name: '그릭요거트 100g', cal: 95, prot: 10, carb: 4, fat: 4.5 },
+      { name: '소고기 우둔살 100g', cal: 145, prot: 22, carb: 0, fat: 6 }
+    ];
+
+    // 목표 모드별 데일리 추천 식단 데이터 (끼니별 1안/2안/3안)
+    const RECOMMENDED_PLANS = {
+      diet: [
+        {
+          mealType: 'breakfast',
+          options: [
+            { name: '오트밀 + 단백질 쉐이크 1스쿱', cal: 270, prot: 29, carb: 30, fat: 4 },
+            { name: '그릭요거트 150g + 블루베리 + 삶은 계란 2개', cal: 295, prot: 27.6, carb: 15, fat: 14 },
+            { name: '사과 반개 + 두유(무가당) + 삶은 계란 2개', cal: 280, prot: 19, carb: 20, fat: 14 }
+          ]
+        },
+        {
+          mealType: 'lunch',
+          options: [
+            { name: '닭가슴살 150g + 현미밥 반공기 + 샐러드', cal: 350, prot: 38, carb: 38, fat: 4.5 },
+            { name: '참치캔(라이트) 1캔 + 현미밥 반공기 + 오이무침', cal: 330, prot: 28, carb: 36, fat: 7 },
+            { name: '닭안심살 150g + 고구마 1개 + 양배추 샐러드', cal: 375, prot: 36, carb: 49, fat: 3 }
+          ]
+        },
+        {
+          mealType: 'dinner',
+          options: [
+            { name: '소고기 우둔살 120g + 고구마 1개 + 브로콜리', cal: 380, prot: 30, carb: 48, fat: 7 },
+            { name: '닭가슴살 샐러드 + 방울토마토 + 발사믹 드레싱', cal: 270, prot: 28, carb: 18, fat: 7.5 },
+            { name: '연두부 1모 + 구운 닭가슴살 100g + 방울토마토', cal: 290, prot: 32, carb: 14, fat: 9 }
+          ]
+        },
+        {
+          mealType: 'snack',
+          options: [
+            { name: '삶은 계란 2개 + 그릭요거트 100g', cal: 250, prot: 22.6, carb: 5.1, fat: 15.1 },
+            { name: '단백질 쉐이크 1스쿱 + 아몬드 15g', cal: 205, prot: 27, carb: 6, fat: 9 },
+            { name: '프로틴바 1개(저당) + 아메리카노', cal: 190, prot: 20, carb: 16, fat: 6 }
+          ]
+        }
+      ],
+      maintain: [
+        {
+          mealType: 'breakfast',
+          options: [
+            { name: '통밀토스트 2장 + 삶은 계란 2개 + 바나나', cal: 410, prot: 20, carb: 56, fat: 12 },
+            { name: '오트밀 60g + 그릭요거트 100g + 견과류 15g', cal: 420, prot: 18, carb: 48, fat: 16 },
+            { name: '닭가슴살 샌드위치 + 무가당 두유', cal: 400, prot: 30, carb: 40, fat: 11 }
+          ]
+        },
+        {
+          mealType: 'lunch',
+          options: [
+            { name: '닭가슴살 150g + 현미밥 1공기 + 채소볶음', cal: 520, prot: 41, carb: 72, fat: 6.5 },
+            { name: '소불고기 150g + 잡곡밥 1공기 + 쌈채소', cal: 580, prot: 34, carb: 70, fat: 17 },
+            { name: '돼지 목살(기름제거) 150g + 현미밥 1공기 + 김치', cal: 560, prot: 35, carb: 68, fat: 14 }
+          ]
+        },
+        {
+          mealType: 'dinner',
+          options: [
+            { name: '연어구이 150g + 잡곡밥 반공기 + 샐러드', cal: 540, prot: 36, carb: 40, fat: 24 },
+            { name: '소고기 우둔살 150g + 고구마 1개 + 버섯구이', cal: 440, prot: 36, carb: 50, fat: 9 },
+            { name: '닭다리살(껍질제거) 150g + 현미밥 반공기 + 채소', cal: 470, prot: 34, carb: 40, fat: 16 }
+          ]
+        },
+        {
+          mealType: 'snack',
+          options: [
+            { name: '단백질 쉐이크 1스쿱 + 아몬드 한 줌', cal: 265, prot: 29, carb: 8, fat: 14 },
+            { name: '그릭요거트 150g + 바나나 1개 + 꿀 1티스푼', cal: 270, prot: 16.5, carb: 38, fat: 7 },
+            { name: '삶은 계란 2개 + 고구마 1개(150g)', cal: 350, prot: 15.1, carb: 46.1, fat: 10.9 }
+          ]
+        }
+      ],
+      bulk: [
+        {
+          mealType: 'breakfast',
+          options: [
+            { name: '오트밀 80g + 바나나 1개 + 단백질 쉐이크 1스쿱', cal: 525, prot: 35, carb: 84, fat: 6.5 },
+            { name: '식빵 2장 + 땅콩버터 2스푼 + 단백질 쉐이크', cal: 560, prot: 37, carb: 52, fat: 22 },
+            { name: '현미밥 1공기 + 계란후라이 3개 + 김치', cal: 580, prot: 25, carb: 70, fat: 20 }
+          ]
+        },
+        {
+          mealType: 'lunch',
+          options: [
+            { name: '소고기 우둔살 200g + 흰밥 1.5공기 + 김치', cal: 750, prot: 52, carb: 105, fat: 12 },
+            { name: '제육볶음 200g + 흰밥 1.5공기 + 쌈채소', cal: 820, prot: 42, carb: 108, fat: 22 },
+            { name: '닭가슴살 200g + 파스타(건면 100g) + 토마토소스', cal: 720, prot: 58, carb: 92, fat: 10 }
+          ]
+        },
+        {
+          mealType: 'dinner',
+          options: [
+            { name: '닭가슴살 200g + 현미밥 1공기 + 아보카도 반개', cal: 690, prot: 54, carb: 74, fat: 19 },
+            { name: '연어 스테이크 200g + 흰밥 1공기 + 샐러드', cal: 740, prot: 46, carb: 70, fat: 28 },
+            { name: '소고기 부채살 200g + 고구마 2개 + 구운채소', cal: 760, prot: 46, carb: 94, fat: 20 }
+          ]
+        },
+        {
+          mealType: 'snack',
+          options: [
+            { name: '그릭요거트 150g + 견과류 + 고구마 1개', cal: 485, prot: 22, carb: 56, fat: 19 },
+            { name: '바나나 2개 + 단백질 쉐이크 1.5스쿱 + 땅콩버터', cal: 490, prot: 39, carb: 59, fat: 11 },
+            { name: '베이글 1개 + 크림치즈 + 단백질 쉐이크 1스쿱', cal: 510, prot: 34, carb: 60, fat: 14 }
+          ]
+        }
+      ]
+    };
+
+    // 끼니 메타 정보
+    const MEAL_TYPES = [
+      { id: 'breakfast', label: '아침', emoji: '🌅', color: 'text-orange-600 bg-orange-50' },
+      { id: 'lunch', label: '점심', emoji: '☀️', color: 'text-emerald-600 bg-emerald-50' },
+      { id: 'dinner', label: '저녁', emoji: '🌙', color: 'text-indigo-600 bg-indigo-50' },
+      { id: 'snack', label: '간식 / 보충제', emoji: '🥤', color: 'text-sky-600 bg-sky-50' }
+    ];
+
+    const MODE_LABELS = {
+      diet: '다이어트 모드',
+      maintain: '유지 모드',
+      bulk: '증량(벌크) 모드'
+    };
+
+    // 앱 상태
+    let state = {
+      currentDate: new Date(),
+      selectedMealType: 'breakfast',
+      chartMetric: 'cal',
+      recSelections: { breakfast: 0, lunch: 0, dinner: 0, snack: 0 },
+      goals: loadGoals(),
+      logs: loadLogs(),
+      customPresets: loadCustomPresets()
+    };
+
+    function getDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatKoreanDate(date) {
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 (${days[date.getDay()]})`;
+    }
+
+    function loadGoals() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_GOALS);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.error('목표 로드 오류:', e);
+      }
+      return { mode: 'maintain', cal: 2000, carb: 220, prot: 140, fat: 60, water: 2000 };
+    }
+
+    function saveGoals() {
+      try {
+        localStorage.setItem(STORAGE_KEY_GOALS, JSON.stringify(state.goals));
+      } catch (e) {
+        console.error('목표 저장 오류:', e);
+      }
+    }
+
+    function loadLogs() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_LOGS);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.error('식단 기록 로드 오류:', e);
+      }
+      return {};
+    }
+
+    function saveLogs() {
+      try {
+        localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(state.logs));
+      } catch (e) {
+        console.error('식단 기록 저장 오류:', e);
+      }
+    }
+
+    function loadCustomPresets() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_CUSTOM_PRESETS);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.error('프리셋 로드 오류:', e);
+      }
+      return [];
+    }
+
+    function saveCustomPresets() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CUSTOM_PRESETS, JSON.stringify(state.customPresets));
+      } catch (e) {
+        console.error('프리셋 저장 오류:', e);
+      }
+    }
+
+    function getDayData(dateKey) {
+      if (!state.logs[dateKey]) {
+        state.logs[dateKey] = { items: [], water: 0 };
+      }
+      return state.logs[dateKey];
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      if (!toast || !toastText) return;
+      toastText.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function fmtNum(val) {
+      const num = Number(val) || 0;
+      return Number.isInteger(num) ? num : Number(num.toFixed(1));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function updateMacroBar(type, eaten, target) {
+      const pct = target > 0 ? Math.min(Math.round((eaten / target) * 100), 100) : 0;
+      const pctRaw = target > 0 ? Math.round((eaten / target) * 100) : 0;
+      document.getElementById(`${type}Eaten`).textContent = fmtNum(eaten);
+      document.getElementById(`${type}Target`).textContent = target;
+      document.getElementById(`${type}Pct`).textContent = `${pctRaw}%`;
+      document.getElementById(`${type}Bar`).style.width = `${pct}%`;
+    }
+
+    function render() {
+      const dateKey = getDateKey(state.currentDate);
+      const todayKey = getDateKey(new Date());
+      const dayData = getDayData(dateKey);
+      const goals = state.goals;
+
+      document.getElementById('currentDateLabel').textContent = formatKoreanDate(state.currentDate);
+      const todayBadge = document.getElementById('todayBadge');
+      if (dateKey === todayKey) {
+        todayBadge.classList.remove('hidden');
+      } else {
+        todayBadge.classList.add('hidden');
+      }
+
+      const totals = dayData.items.reduce(
+        (acc, item) => {
+          acc.cal += Number(item.cal) || 0;
+          acc.carb += Number(item.carb) || 0;
+          acc.prot += Number(item.prot) || 0;
+          acc.fat += Number(item.fat) || 0;
+          return acc;
+        },
+        { cal: 0, carb: 0, prot: 0, fat: 0 }
+      );
+
+      const circumference = 263.89;
+      const ratio = goals.cal > 0 ? Math.min(totals.cal / goals.cal, 1) : 0;
+      const calRing = document.getElementById('calRing');
+      calRing.style.strokeDashoffset = circumference - circumference * ratio;
+
+      const diff = Math.round(goals.cal - totals.cal);
+      const calRemaining = document.getElementById('calRemaining');
+      const calRemainingLabel = document.getElementById('calRemainingLabel');
+      const statusMessage = document.getElementById('statusMessage');
+
+      if (diff >= 0) {
+        calRing.setAttribute('stroke', '#10b981');
+        calRemaining.textContent = diff.toLocaleString();
+        calRemaining.className = 'text-xl font-extrabold text-slate-900 leading-none';
+        calRemainingLabel.textContent = '남은 kcal';
+      } else {
+        calRing.setAttribute('stroke', '#f43f5e');
+        calRemaining.textContent = `+${Math.abs(diff).toLocaleString()}`;
+        calRemaining.className = 'text-xl font-extrabold text-rose-600 leading-none';
+        calRemainingLabel.textContent = '초과 kcal';
+      }
+
+      document.getElementById('goalModeBadge').textContent = MODE_LABELS[goals.mode] || '맞춤 목표';
+      document.getElementById('calTargetText').textContent = goals.cal.toLocaleString();
+      document.getElementById('calEaten').textContent = Math.round(totals.cal).toLocaleString();
+
+      const protPctRaw = goals.prot > 0 ? Math.round((totals.prot / goals.prot) * 100) : 0;
+      if (totals.cal === 0) {
+        statusMessage.textContent = '오늘 첫 식단을 기록하고 목표를 채워보세요! 💪';
+      } else if (diff < 0) {
+        statusMessage.textContent = '목표 칼로리를 조금 넘겼어요. 내일은 가볍게 조절해 봐요!';
+      } else if (protPctRaw >= 100) {
+        statusMessage.textContent = '단백질 목표 100% 달성! 근성장에 완벽한 하루네요 🔥';
+      } else {
+        const protLeft = Math.max(0, Math.round(goals.prot - totals.prot));
+        statusMessage.textContent = `단백질 목표까지 ${protLeft}g 남았어요. 조금만 더 챙겨 드세요!`;
+      }
+
+      updateMacroBar('carb', totals.carb, goals.carb);
+      updateMacroBar('prot', totals.prot, goals.prot);
+      updateMacroBar('fat', totals.fat, goals.fat);
+
+      document.getElementById('waterCurrent').textContent = dayData.water.toLocaleString();
+      document.getElementById('waterTarget').textContent = goals.water.toLocaleString();
+
+      renderMeals(dayData.items);
+      renderWeeklyChart();
+      renderRecommendedPlan();
+    }
+
+    function renderMeals(items) {
+      const container = document.getElementById('mealsContainer');
+      container.innerHTML = '';
+
+      MEAL_TYPES.forEach(meal => {
+        const mealItems = items.filter(item => item.mealType === meal.id);
+        const mealCal = mealItems.reduce((sum, item) => sum + (Number(item.cal) || 0), 0);
+        const mealProt = mealItems.reduce((sum, item) => sum + (Number(item.prot) || 0), 0);
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-3xl p-4 shadow-sm border border-slate-200/70';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between mb-2.5';
+        header.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-2xl ${meal.color} flex items-center justify-center text-base">${meal.emoji}</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-800">${meal.label}</h3>
+              <p class="text-[11px] font-medium text-slate-500">
+                ${Math.round(mealCal)} kcal · <span class="text-indigo-600 font-bold">단백질 ${fmtNum(mealProt)}g</span>
+              </p>
+            </div>
+          </div>
+          <button type="button" class="add-meal-btn px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 transition text-xs font-bold text-slate-600">
+            + 추가
+          </button>
+        `;
+        header.querySelector('.add-meal-btn').addEventListener('click', () => openAddFoodModal(meal.id));
+        card.appendChild(header);
+
+        if (mealItems.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'text-xs text-slate-400 py-2 px-1';
+          empty.textContent = '아직 기록된 식단이 없습니다.';
+          card.appendChild(empty);
+        } else {
+          const list = document.createElement('div');
+          list.className = 'space-y-2 pt-2 border-t border-slate-100';
+          mealItems.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 bg-slate-50 rounded-2xl px-3 py-2';
+            row.innerHTML = `
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.name)}</p>
+                <p class="text-[10px] font-medium text-slate-500 mt-0.5">
+                  ${Math.round(item.cal)} kcal · 탄 ${fmtNum(item.carb)}g · <span class="text-indigo-600 font-bold">단 ${fmtNum(item.prot)}g</span> · 지 ${fmtNum(item.fat)}g
+                </p>
+              </div>
+              <button type="button" class="delete-item-btn shrink-0 w-7 h-7 rounded-xl hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center transition text-sm font-bold" aria-label="삭제">
+                ×
+              </button>
+            `;
+            row.querySelector('.delete-item-btn').addEventListener('click', () => deleteFoodItem(item.id));
+            list.appendChild(row);
+          });
+          card.appendChild(list);
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderPresets() {
+      const list = document.getElementById('presetFoodsList');
+      list.innerHTML = '';
+
+      const allPresets = [
+        ...state.customPresets.map((f, idx) => ({ ...f, isCustom: true, customIndex: idx })),
+        ...PRESET_FOODS.map(f => ({ ...f, isCustom: false }))
+      ];
+
+      allPresets.forEach(food => {
+        const chip = document.createElement('div');
+        chip.className = `shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-2xl border transition ${
+          food.isCustom
+            ? 'bg-emerald-50/70 border-emerald-200 hover:border-emerald-400'
+            : 'bg-slate-50 border-slate-200 hover:bg-emerald-50 hover:border-emerald-300'
+        }`;
+
+        const selectBtn = document.createElement('button');
+        selectBtn.type = 'button';
+        selectBtn.className = 'text-left active:scale-95 transition';
+        selectBtn.innerHTML = `
+          <p class="text-xs font-bold text-slate-800 whitespace-nowrap">${food.isCustom ? '⭐ ' : ''}${escapeHtml(food.name)}</p>
+          <p class="text-[10px] font-medium text-slate-500 mt-0.5">${Math.round(food.cal)}kcal · 단 ${fmtNum(food.prot)}g</p>
+        `;
+        selectBtn.addEventListener('click', () => {
+          document.getElementById('foodNameInput').value = food.name;
+          document.getElementById('foodCalInput').value = food.cal;
+          document.getElementById('foodProtInput').value = food.prot;
+          document.getElementById('foodCarbInput').value = food.carb;
+          document.getElementById('foodFatInput').value = food.fat;
+        });
+
+        chip.appendChild(selectBtn);
+
+        if (food.isCustom) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'ml-1 w-5 h-5 rounded-full bg-white/80 hover:bg-rose-100 text-slate-400 hover:text-rose-600 text-xs font-bold flex items-center justify-center transition';
+          delBtn.setAttribute('aria-label', '프리셋 삭제');
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.customPresets.splice(food.customIndex, 1);
+            saveCustomPresets();
+            renderPresets();
+            showToast('프리셋에서 삭제되었습니다.');
+          });
+          chip.appendChild(delBtn);
+        }
+
+        list.appendChild(chip);
+      });
+    }
+
+    function renderWeeklyChart() {
+      const barsContainer = document.getElementById('weeklyChartBars');
+      const metric = state.chartMetric;
+      const target = metric === 'cal' ? state.goals.cal : state.goals.prot;
+      const unit = metric === 'cal' ? 'kcal' : 'g';
+      const barColor = metric === 'cal' ? 'bg-emerald-500' : 'bg-indigo-500';
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+
+      const daysData = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(state.currentDate);
+        d.setDate(d.getDate() - i);
+        const key = getDateKey(d);
+        const dayLog = state.logs[key];
+        const value = dayLog
+          ? dayLog.items.reduce((sum, item) => sum + (Number(item[metric]) || 0), 0)
+          : 0;
+        daysData.push({
+          label: `${d.getDate()}일`,
+          dayName: dayNames[d.getDay()],
+          value,
+          isSelected: i === 0
+        });
+      }
+
+      const maxVal = Math.max(target * 1.2, ...daysData.map(d => d.value), 100);
+      const goalLinePct = Math.min(100, Math.round((target / maxVal) * 100));
+
+      const goalLine = document.getElementById('weeklyChartGoalLine');
+      goalLine.style.bottom = `calc(${goalLinePct * 0.72}% + 28px)`;
+      document.getElementById('weeklyChartGoalLabel').textContent = `목표 ${target.toLocaleString()}${unit}`;
+
+      barsContainer.innerHTML = '';
+      let sumValues = 0;
+      let achievedCount = 0;
+
+      daysData.forEach(d => {
+        sumValues += d.value;
+        if (d.value > 0 && d.value >= target * 0.85 && (metric === 'prot' || d.value <= target * 1.1)) {
+          achievedCount += 1;
+        }
+        const heightPct = d.value > 0 ? Math.max(6, Math.min(100, Math.round((d.value / maxVal) * 100))) : 2;
+        const col = document.createElement('div');
+        col.className = 'flex flex-col items-center justify-end h-full';
+        col.innerHTML = `
+          <span class="text-[9px] font-bold ${d.value > 0 ? 'text-slate-600' : 'text-transparent'} mb-1">
+            ${metric === 'cal' ? Math.round(d.value) : fmtNum(d.value)}
+          </span>
+          <div class="w-full max-w-[26px] h-[96px] flex items-end justify-center">
+            <div class="w-full rounded-t-lg transition-all duration-500 ${d.value > 0 ? barColor : 'bg-slate-200'} ${d.isSelected ? 'ring-2 ring-offset-1 ring-slate-300' : 'opacity-80'}"
+                 style="height: ${heightPct}%"></div>
+          </div>
+          <span class="text-[10px] mt-1.5 ${d.isSelected ? 'font-extrabold text-slate-900' : 'font-medium text-slate-400'}">${d.dayName}</span>
+        `;
+        barsContainer.appendChild(col);
+      });
+
+      const avg = sumValues / 7;
+      document.getElementById('weeklyAvgText').textContent =
+        metric === 'cal' ? `${Math.round(avg).toLocaleString()} kcal` : `${fmtNum(avg)} g`;
+      document.getElementById('weeklyAchievedText').textContent = `${achievedCount} / 7일`;
+    }
+
+    function renderRecommendedPlan() {
+      const mode = state.goals.mode || 'maintain';
+      const plan = RECOMMENDED_PLANS[mode] || RECOMMENDED_PLANS.maintain;
+      const modeLabelShort = { diet: '다이어트', maintain: '유지', bulk: '증량(벌크)' };
+      document.getElementById('recModeBadge').textContent = modeLabelShort[mode] || '유지';
+
+      const container = document.getElementById('recommendedList');
+      container.innerHTML = '';
+
+      plan.forEach(slot => {
+        const mealMeta = MEAL_TYPES.find(m => m.id === slot.mealType) || MEAL_TYPES[0];
+        const selectedIdx = state.recSelections[slot.mealType] || 0;
+        const item = slot.options[selectedIdx] || slot.options[0];
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-100';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-start gap-2.5 min-w-0 flex-1';
+        left.innerHTML = `
+          <span class="w-8 h-8 rounded-xl ${mealMeta.color} flex items-center justify-center text-sm shrink-0 mt-0.5">${mealMeta.emoji}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 mb-1">
+              <p class="text-[11px] font-bold text-slate-400 leading-none">${mealMeta.label}</p>
+              <div class="flex items-center gap-1">
+                ${slot.options.map((_, idx) => `
+                  <button type="button" data-meal="${slot.mealType}" data-idx="${idx}"
+                    class="rec-opt-btn px-1.5 py-0.5 rounded-md text-[10px] font-bold leading-none transition ${
+                      idx === selectedIdx
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-white text-slate-400 border border-slate-200 hover:border-emerald-300 hover:text-emerald-600'
+                    }">${idx + 1}안</button>
+                `).join('')}
+              </div>
+            </div>
+            <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.name)}</p>
+            <p class="text-[10px] font-medium text-slate-500 mt-0.5">${item.cal} kcal · <span class="text-indigo-600 font-bold">단 ${item.prot}g</span></p>
+          </div>
+        `;
+
+        left.querySelectorAll('.rec-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.recSelections[btn.dataset.meal] = Number(btn.dataset.idx);
+            renderRecommendedPlan();
+          });
+        });
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'add-rec-item-btn shrink-0 px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-emerald-700 text-[11px] font-bold transition active:scale-95';
+        addBtn.textContent = '+ 담기';
+        addBtn.addEventListener('click', () => {
+          const dayData = getDayData(getDateKey(state.currentDate));
+          dayData.items.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            mealType: slot.mealType,
+            name: item.name,
+            cal: item.cal,
+            prot: item.prot,
+            carb: item.carb,
+            fat: item.fat
+          });
+          saveLogs();
+          render();
+          showToast(`'${mealMeta.label}' ${selectedIdx + 1}안이 추가되었습니다!`);
+        });
+
+        row.appendChild(left);
+        row.appendChild(addBtn);
+        container.appendChild(row);
+      });
+    }
+
+    function updateMealTabsUI() {
+      document.querySelectorAll('.meal-tab').forEach(tab => {
+        if (tab.dataset.meal === state.selectedMealType) {
+          tab.className = 'meal-tab py-2 rounded-xl text-xs font-bold transition bg-white text-emerald-700 shadow-xs';
+        } else {
+          tab.className = 'meal-tab py-2 rounded-xl text-xs font-bold transition text-slate-500';
+        }
+      });
+    }
+
+    function openAddFoodModal(mealType = null) {
+      if (mealType) {
+        state.selectedMealType = mealType;
+      } else {
+        const hour = new Date().getHours();
+        if (hour < 11) state.selectedMealType = 'breakfast';
+        else if (hour < 16) state.selectedMealType = 'lunch';
+        else if (hour < 21) state.selectedMealType = 'dinner';
+        else state.selectedMealType = 'snack';
+      }
+      updateMealTabsUI();
+      document.getElementById('addFoodForm').reset();
+      const modal = document.getElementById('addFoodModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddFoodModal() {
+      const modal = document.getElementById('addFoodModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function deleteFoodItem(id) {
+      const dateKey = getDateKey(state.currentDate);
+      const dayData = getDayData(dateKey);
+      dayData.items = dayData.items.filter(item => item.id !== id);
+      saveLogs();
+      render();
+      showToast('식단이 삭제되었습니다.');
+    }
+
+    function openGoalModal() {
+      document.getElementById('goalModeInput').value = state.goals.mode || 'maintain';
+      document.getElementById('goalCalInput').value = state.goals.cal;
+      document.getElementById('goalWaterInput').value = state.goals.water;
+      document.getElementById('goalCarbInput').value = state.goals.carb;
+      document.getElementById('goalProtInput').value = state.goals.prot;
+      document.getElementById('goalFatInput').value = state.goals.fat;
+      const modal = document.getElementById('goalModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGoalModal() {
+      const modal = document.getElementById('goalModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function calculateRecommendedGoals(mode) {
+      const weight = parseFloat(document.getElementById('calcWeightInput').value);
+      if (!weight || weight < 30 || weight > 200) {
+        showToast('체중을 30~200kg 사이로 입력해주세요.');
+        return;
+      }
+
+      let cal = 0, prot = 0, fat = 0, carb = 0;
+      if (mode === 'diet') {
+        cal = Math.round(weight * 26);
+        prot = Math.round(weight * 2.0);
+        fat = Math.round((cal * 0.25) / 9);
+      } else if (mode === 'maintain') {
+        cal = Math.round(weight * 31);
+        prot = Math.round(weight * 1.8);
+        fat = Math.round((cal * 0.25) / 9);
+      } else {
+        cal = Math.round(weight * 36);
+        prot = Math.round(weight * 2.0);
+        fat = Math.round((cal * 0.25) / 9);
+      }
+      carb = Math.max(50, Math.round((cal - (prot * 4 + fat * 9)) / 4));
+      const water = Math.round((weight * 33) / 100) * 100;
+
+      document.getElementById('goalModeInput').value = mode;
+      document.getElementById('goalCalInput').value = cal;
+      document.getElementById('goalProtInput').value = prot;
+      document.getElementById('goalFatInput').value = fat;
+      document.getElementById('goalCarbInput').value = carb;
+      document.getElementById('goalWaterInput').value = water;
+
+      showToast(`${MODE_LABELS[mode]} 권장 수치가 입력되었습니다!`);
+    }
+
+    function initEvents() {
+      document.getElementById('prevDateBtn').addEventListener('click', () => {
+        state.currentDate.setDate(state.currentDate.getDate() - 1);
+        render();
+      });
+      document.getElementById('nextDateBtn').addEventListener('click', () => {
+        state.currentDate.setDate(state.currentDate.getDate() + 1);
+        render();
+      });
+      document.getElementById('todayBtn').addEventListener('click', () => {
+        state.currentDate = new Date();
+        render();
+      });
+
+      document.getElementById('waterPlusBtn').addEventListener('click', () => {
+        const dayData = getDayData(getDateKey(state.currentDate));
+        dayData.water += 250;
+        saveLogs();
+        render();
+        showToast('수분 +250ml 기록 완료 💧');
+      });
+      document.getElementById('waterMinusBtn').addEventListener('click', () => {
+        const dayData = getDayData(getDateKey(state.currentDate));
+        dayData.water = Math.max(0, dayData.water - 250);
+        saveLogs();
+        render();
+      });
+
+      document.getElementById('fabAddBtn').addEventListener('click', () => openAddFoodModal());
+      document.getElementById('closeAddModalBtn').addEventListener('click', closeAddFoodModal);
+      document.getElementById('addFoodModal').addEventListener('click', (e) => {
+        if (e.target.id === 'addFoodModal') closeAddFoodModal();
+      });
+
+      document.querySelectorAll('.meal-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.selectedMealType = tab.dataset.meal;
+          updateMealTabsUI();
+        });
+      });
+
+      document.getElementById('addFoodForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('foodNameInput').value.trim();
+        const cal = parseFloat(document.getElementById('foodCalInput').value) || 0;
+        const prot = parseFloat(document.getElementById('foodProtInput').value) || 0;
+        const carb = parseFloat(document.getElementById('foodCarbInput').value) || 0;
+        const fat = parseFloat(document.getElementById('foodFatInput').value) || 0;
+
+        if (!name) return;
+
+        const dayData = getDayData(getDateKey(state.currentDate));
+        dayData.items.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          mealType: state.selectedMealType,
+          name,
+          cal,
+          prot,
+          carb,
+          fat
+        });
+
+        const saveAsPreset = document.getElementById('saveAsPresetCheckbox').checked;
+        if (saveAsPreset) {
+          const exists = state.customPresets.some(p => p.name === name);
+          if (!exists) {
+            state.customPresets.unshift({ name, cal, prot, carb, fat });
+            saveCustomPresets();
+            renderPresets();
+          }
+        }
+
+        saveLogs();
+        closeAddFoodModal();
+        render();
+        showToast(saveAsPreset ? `'${name}' 기록 및 프리셋 저장 완료! ⭐` : `'${name}' 기록 완료!`);
+      });
+
+      document.querySelectorAll('.chart-metric-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chartMetric = btn.dataset.chartMetric;
+          document.querySelectorAll('.chart-metric-btn').forEach(b => {
+            if (b.dataset.chartMetric === state.chartMetric) {
+              b.className = 'chart-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition bg-white text-emerald-700 shadow-xs';
+            } else {
+              b.className = 'chart-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition text-slate-500';
+            }
+          });
+          renderWeeklyChart();
+        });
+      });
+
+      document.getElementById('applyAllRecBtn').addEventListener('click', () => {
+        const mode = state.goals.mode || 'maintain';
+        const plan = RECOMMENDED_PLANS[mode] || RECOMMENDED_PLANS.maintain;
+        const dayData = getDayData(getDateKey(state.currentDate));
+        plan.forEach(slot => {
+          const selectedIdx = state.recSelections[slot.mealType] || 0;
+          const item = slot.options[selectedIdx] || slot.options[0];
+          dayData.items.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            mealType: slot.mealType,
+            name: item.name,
+            cal: item.cal,
+            prot: item.prot,
+            carb: item.carb,
+            fat: item.fat
+          });
+        });
+        saveLogs();
+        render();
+        showToast('선택하신 추천 식단이 모두 기록되었습니다! 🥗');
+      });
+
+      document.getElementById('openGoalBtn').addEventListener('click', openGoalModal);
+      document.getElementById('closeGoalModalBtn').addEventListener('click', closeGoalModal);
+      document.getElementById('goalModal').addEventListener('click', (e) => {
+        if (e.target.id === 'goalModal') closeGoalModal();
+      });
+
+      document.querySelectorAll('.calc-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          calculateRecommendedGoals(btn.dataset.mode);
+        });
+      });
+
+      document.getElementById('goalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.goals = {
+          mode: document.getElementById('goalModeInput').value || 'maintain',
+          cal: parseInt(document.getElementById('goalCalInput').value, 10) || 2000,
+          water: parseInt(document.getElementById('goalWaterInput').value, 10) || 2000,
+          carb: parseInt(document.getElementById('goalCarbInput').value, 10) || 220,
+          prot: parseInt(document.getElementById('goalProtInput').value, 10) || 140,
+          fat: parseInt(document.getElementById('goalFatInput').value, 10) || 60
+        };
+        saveGoals();
+        closeGoalModal();
+        render();
+        showToast('목표가 저장되었습니다! 🎯');
+      });
+
+      // 앱 설치 버튼 및 안내 모달 이벤트
+      const installGuideModal = document.getElementById('installGuideModal');
+      const closeInstallGuide = () => {
+        installGuideModal.classList.add('hidden');
+        installGuideModal.classList.remove('flex');
+      };
+
+      document.getElementById('closeInstallGuideBtn').addEventListener('click', closeInstallGuide);
+      document.getElementById('confirmInstallGuideBtn').addEventListener('click', closeInstallGuide);
+      installGuideModal.addEventListener('click', (e) => {
+        if (e.target.id === 'installGuideModal') closeInstallGuide();
+      });
+
+      document.getElementById('installAppBtn').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (outcome === 'accepted') {
+            showToast('FitMeal 앱이 설치되었습니다! 🎉');
+            document.getElementById('installAppBtn').classList.add('hidden');
+          }
+        } else {
+          installGuideModal.classList.remove('hidden');
+          installGuideModal.classList.add('flex');
+        }
+      });
+    }
+
+    // PWA 동적 매니페스트 등록 및 설치 이벤트 처리
+    let deferredInstallPrompt = null;
+    function setupPWA() {
+      try {
+        const iconUrl = document.getElementById('appIconLink').href;
+        const manifest = {
+          name: 'FitMeal - 데일리 헬스 식단 관리',
+          short_name: 'FitMeal',
+          start_url: location.href,
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#10b981',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manifestLink);
+
+        // 이미 앱(standalone) 모드로 실행 중이면 설치 버튼 숨김
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+          document.getElementById('installAppBtn').classList.add('hidden');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          document.getElementById('installAppBtn').classList.add('hidden');
+          showToast('홈 화면에 앱이 추가되었습니다! 🎉');
+        });
+      } catch (err) {
+        console.error('PWA 설정 오류:', err);
+      }
+    }
+
+    setupPWA();
+    renderPresets();
+    initEvents();
+    render();
+  </script>
+</body>
+</html>
